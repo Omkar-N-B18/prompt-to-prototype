@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Pages and components read and change app data only through `useAppStore()` in `src/lib/app-store.tsx`; `src/data/*` holds the starting sample data. Why: one place to swap sample data and demo sign-in for a real database and accounts. (Exception: `head()` may read `src/data` for page titles.)
+- Rules that compute results (such as assessment scoring) live as pure functions in `src/lib` with a test in `src/test`. Why: they can be tested without rendering pages.
+- Site-wide pieces live in `src/components/site`, admin-only pieces in `src/components/admin`; colours and fonts come from tokens in `src/styles.css`. Why: keeps pages small and the look consistent.
