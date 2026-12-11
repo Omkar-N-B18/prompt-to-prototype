@@ -116,7 +116,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       return true;
     },
     signInDemoStudent: () => {
-      const first = students[0];
+      // The seeded sample student, even after new students have registered.
+      const first = students.find((student) => student.id === "s1") ?? students.at(-1);
       if (!first) return false;
       setSession({ kind: "student", studentId: first.id });
       return true;
