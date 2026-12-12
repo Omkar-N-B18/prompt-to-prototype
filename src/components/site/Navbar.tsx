@@ -16,15 +16,14 @@ const LINKS = [
 ] as const;
 
 export function Navbar() {
-  const { currentStudent, isAdmin, signOut } = useAppStore();
+  const { signedIn, isAdmin, signOut } = useAppStore();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const signedIn = Boolean(currentStudent) || isAdmin;
 
-  const handleSignOut = () => {
-    signOut();
+  const handleSignOut = async () => {
     setOpen(false);
-    void navigate({ to: "/" });
+    await signOut();
+    await navigate({ to: "/auth", replace: true });
   };
 
   const account = (
@@ -36,7 +35,7 @@ export function Navbar() {
           </Link>
         </Button>
       )}
-      {currentStudent && (
+      {signedIn && (
         <Button asChild variant="outline" size="sm">
           <Link to="/dashboard" onClick={() => setOpen(false)}>
             <LayoutDashboard /> Dashboard
@@ -44,13 +43,13 @@ export function Navbar() {
         </Button>
       )}
       {signedIn ? (
-        <Button variant="ghost" size="sm" onClick={handleSignOut}>
+        <Button variant="ghost" size="sm" onClick={() => void handleSignOut()}>
           <LogOut /> Log out
         </Button>
       ) : (
         <>
           <Button asChild variant="ghost" size="sm">
-            <Link to="/login" onClick={() => setOpen(false)}>
+            <Link to="/auth" onClick={() => setOpen(false)}>
               Login
             </Link>
           </Button>

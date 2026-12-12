@@ -1,23 +1,32 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Briefcase, CheckCircle2, GraduationCap, Wallet, Wrench } from "lucide-react";
 
 import { CareerIcon } from "@/components/site/CareerIcon";
 import { CourseCard } from "@/components/site/CourseCard";
 import { Container } from "@/components/site/PageHeader";
 import { Button } from "@/components/ui/button";
-import { sampleCareers } from "@/data/careers";
 import { useAppStore } from "@/lib/app-store";
+import { catalogQueryOptions } from "@/lib/catalog.functions";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/careers/$careerId")({
-  head: ({ params }) => {
-    const career = sampleCareers.find((entry) => entry.id === params.careerId);
-    return pageHead(
-      career ? `${career.title} career guide` : "Career guide",
-      career?.summary ?? "Qualifications, skills, opportunities and a learning roadmap.",
-    );
+  loader: async ({ context, params }) => {
+    const catalog = await context.queryClient.fetchQuery(catalogQueryOptions);
+    const career = catalog.careers.find((entry) => entry.id === params.careerId);
+    if (!career) throw notFound();
+    return { title: career.title, summary: career.summary };
   },
+  head: ({ loaderData }) =>
+    loaderData
+      ? pageHead(`${loaderData.title} career guide`, loaderData.summary)
+      : { meta: [{ title: "Career guide | CareerConnect" }, { name: "robots", content: "noindex" }] },
   component: CareerDetailPage,
+  notFoundComponent: CareerMissing,
+  errorComponent: () => (
+    <p className="px-4 py-24 text-center text-muted-foreground">
+      This career could not be loaded. Please refresh the page.
+    </p>
+  ),
 });
 
 function CareerDetailPage() {
@@ -25,17 +34,7 @@ function CareerDetailPage() {
   const { careers, courses } = useAppStore();
   const career = careers.find((entry) => entry.id === careerId);
 
-  if (!career) {
-    return (
-      <div className="mx-auto max-w-lg px-4 py-24 text-center">
-        <h1 className="text-2xl font-semibold">Career not found</h1>
-        <p className="mt-3 text-muted-foreground">This career may have been removed.</p>
-        <Button asChild className="mt-6">
-          <Link to="/careers">Back to all careers</Link>
-        </Button>
-      </div>
-    );
-  }
+  if (!career) return <CareerMissing />;
 
   const related = courses
     .filter((course) => career.courseCategories.includes(course.category))
@@ -154,5 +153,17 @@ function CareerDetailPage() {
         )}
       </Container>
     </>
+  );
+}
+
+function CareerMissing() {
+  return (
+    <div className="mx-auto max-w-lg px-4 py-24 text-center">
+      <h1 className="text-2xl font-semibold">Career not found</h1>
+      <p className="mt-3 text-muted-foreground">This career may have been removed.</p>
+      <Button asChild className="mt-6">
+        <Link to="/careers">Back to all careers</Link>
+      </Button>
+    </div>
   );
 }

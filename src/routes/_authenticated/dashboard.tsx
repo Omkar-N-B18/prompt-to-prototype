@@ -3,7 +3,6 @@ import { ArrowRight, Bell, BookOpen, Building2, CalendarDays, GraduationCap, Mai
 import type { ReactNode } from "react";
 
 import { CareerIcon } from "@/components/site/CareerIcon";
-import { SignInPrompt } from "@/components/site/SignInPrompt";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -11,7 +10,7 @@ import { DEPARTMENT_CAREERS } from "@/data/options";
 import { useAppStore } from "@/lib/app-store";
 import { pageHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/dashboard")({
+export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () =>
     pageHead("Student Dashboard", "Your profile, career recommendations, courses, internships and learning progress."),
   component: DashboardPage,
@@ -33,15 +32,14 @@ function Panel({ title, icon, action, children, className = "" }: { title: strin
 }
 
 function DashboardPage() {
-  const { currentStudent, careers, courses, opportunities, assessment, progress, recentCourseIds, advance } =
+  const { currentStudent, studentLoading, careers, courses, opportunities, assessment, progress, recentCourseIds, advance } =
     useAppStore();
 
   if (!currentStudent) {
     return (
-      <SignInPrompt
-        title="Log in to see your dashboard"
-        description="Your profile, recommendations and learning progress live here."
-      />
+      <p className="px-4 py-24 text-center text-muted-foreground" role="status">
+        {studentLoading ? "Loading your dashboard…" : "We could not find your student profile. Please log out and register again."}
+      </p>
     );
   }
 
@@ -82,7 +80,7 @@ function DashboardPage() {
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sm text-lavender">Student dashboard</p>
-            <h1 className="truncate text-2xl font-semibold sm:text-3xl">Hello, {student.name}</h1>
+            <h1 className="truncate text-2xl font-semibold sm:text-3xl">Hello, {student.name || "student"}</h1>
             <p className="mt-1 flex items-center gap-2 text-sm text-primary-foreground/80">
               <Mail className="size-4 shrink-0" aria-hidden="true" />
               <span className="truncate">{student.email}</span>

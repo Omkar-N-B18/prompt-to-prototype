@@ -22,10 +22,12 @@ export const Route = createFileRoute("/assessment")({
 });
 
 function AssessmentPage() {
-  const { careers, currentStudent, assessment, saveAssessment, clearAssessment } = useAppStore();
+  const { careers, signedIn, assessment, saveAssessment, clearAssessment } = useAppStore();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [step, setStep] = useState(0);
-  const [result, setResult] = useState<CareerMatch[] | null>(assessment);
+  const [result, setResult] = useState<CareerMatch[] | null>(null);
+  // A saved result (loaded after sign-in) shows until the student retakes it.
+  const shown = result ?? assessment;
 
   const total = assessmentQuestions.length;
   const question = assessmentQuestions[step];
@@ -51,8 +53,8 @@ function AssessmentPage() {
         description="Eight quick questions about your interests, favourite subjects, skills and career preferences. There are no wrong answers."
       />
       <Container className="max-w-3xl">
-        {result ? (
-          <Results result={result} onRestart={restart} signedIn={Boolean(currentStudent)} careers={careers} />
+        {shown ? (
+          <Results result={shown} onRestart={restart} signedIn={signedIn} careers={careers} />
         ) : question ? (
           <div className="rounded-3xl border bg-card p-6 shadow-card sm:p-9">
             <div className="flex items-center justify-between text-sm">
@@ -179,7 +181,7 @@ function Results({
           <Link to="/courses">Find courses</Link>
         </Button>
         <Button asChild variant="outline">
-          <Link to={signedIn ? "/dashboard" : "/login"}>{signedIn ? "Go to dashboard" : "Log in to save"}</Link>
+          <Link to={signedIn ? "/dashboard" : "/auth"}>{signedIn ? "Go to dashboard" : "Log in to save"}</Link>
         </Button>
       </div>
     </div>

@@ -32,11 +32,13 @@ function RegisterPage() {
     year: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [sentTo, setSentTo] = useState("");
 
   const set = (key: keyof typeof form) => (value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const found: Record<string, string> = {};
     if (!form.name.trim()) found["name"] = "Enter your name.";
@@ -47,16 +49,23 @@ function RegisterPage() {
     if (!form.year) found["year"] = "Choose your year of study.";
 
     if (Object.keys(found).length === 0) {
-      const result = register({
+      setBusy(true);
+      const result = await register({
         name: form.name.trim(),
         email: form.email.trim(),
+        password: form.password,
         college: form.college.trim(),
         department: form.department,
         year: form.year,
       });
+      setBusy(false);
       if (result.ok) {
+        if (result.needsConfirmation) {
+          setSentTo(form.email.trim());
+          return;
+        }
         toast.success("Account created");
-        void navigate({ to: "/dashboard" });
+        await navigate({ to: "/dashboard" });
         return;
       }
       found["email"] = result.error;
@@ -70,6 +79,24 @@ function RegisterPage() {
         {errors[key]}
       </p>
     ) : null;
+
+  if (sentTo) {
+    return (
+      <div className="mx-auto w-full max-w-md px-4 py-14 sm:py-20">
+        <div className="rounded-3xl border bg-card p-7 shadow-card sm:p-9">
+          <Logo />
+          <h1 className="mt-6 text-2xl font-semibold">Check your email</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            We sent a confirmation link to <strong className="text-foreground">{sentTo}</strong>. Open
+            it to finish creating your account, then log in.
+          </p>
+          <Button asChild className="mt-6">
+            <Link to="/auth">Go to login</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-14 sm:py-20">
@@ -125,14 +152,14 @@ function RegisterPage() {
             </select>
             {fieldError("year")}
           </div>
-          <Button type="submit" size="lg" className="sm:col-span-2">
+          <Button type="submit" size="lg" className="sm:col-span-2" disabled={busy}>
             Create account
           </Button>
         </form>
 
         <p className="mt-6 text-sm text-muted-foreground">
           Already registered?{" "}
-          <Link to="/login" className="font-semibold text-violet hover:underline">
+          <Link to="/auth" className="font-semibold text-violet hover:underline">
             Login
           </Link>
         </p>

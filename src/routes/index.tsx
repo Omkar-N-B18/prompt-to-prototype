@@ -149,7 +149,7 @@ function Index() {
         <div className="bg-hero flex flex-col items-start gap-6 rounded-3xl p-8 text-primary-foreground sm:p-12 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="text-2xl font-semibold sm:text-3xl">
-              {currentStudent ? `Welcome back, ${currentStudent.name}` : "Create your student profile"}
+              {currentStudent ? `Welcome back, ${currentStudent.name || "student"}` : "Create your student profile"}
             </h2>
             <p className="mt-2 max-w-xl text-primary-foreground/80">
               {currentStudent
@@ -173,7 +173,7 @@ function Index() {
                   variant="outline"
                   className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
                 >
-                  <Link to="/login">Login</Link>
+                  <Link to="/auth">Login</Link>
                 </Button>
               </>
             )}

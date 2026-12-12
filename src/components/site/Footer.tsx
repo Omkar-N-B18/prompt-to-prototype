@@ -25,7 +25,7 @@ export function Footer() {
         </nav>
         <nav aria-label="Account" className="flex flex-col gap-2 text-sm">
           <p className="mb-1 font-semibold text-lavender">Account</p>
-          <Link to="/login" className="text-primary-foreground/80 hover:text-primary-foreground">Login</Link>
+          <Link to="/auth" className="text-primary-foreground/80 hover:text-primary-foreground">Login</Link>
           <Link to="/register" className="text-primary-foreground/80 hover:text-primary-foreground">Register</Link>
           <Link to="/dashboard" className="text-primary-foreground/80 hover:text-primary-foreground">Student dashboard</Link>
           <Link to="/admin" className="text-primary-foreground/80 hover:text-primary-foreground">Admin dashboard</Link>

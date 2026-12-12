@@ -7,7 +7,7 @@ import type { Course } from "@/data/types";
 import { useAppStore } from "@/lib/app-store";
 
 export function CourseCard({ course }: { course: Course }) {
-  const { currentStudent, progress, enrol, viewCourse } = useAppStore();
+  const { signedIn, progress, enrol, viewCourse } = useAppStore();
   const enrolled = course.id in progress;
 
   return (
@@ -35,7 +35,7 @@ export function CourseCard({ course }: { course: Course }) {
             Open course <ExternalLink />
           </a>
         </Button>
-        {currentStudent ? (
+        {signedIn ? (
           <Button
             size="sm"
             variant="outline"
@@ -54,7 +54,7 @@ export function CourseCard({ course }: { course: Course }) {
           </Button>
         ) : (
           <Button asChild size="sm" variant="outline">
-            <Link to="/login">Log in to track</Link>
+            <Link to="/auth">Log in to track</Link>
           </Button>
         )}
       </div>

@@ -24,7 +24,7 @@ export function SignInPrompt({
         {children ?? (
           <>
             <Button asChild>
-              <Link to="/login">Login</Link>
+              <Link to="/auth">Login</Link>
             </Button>
             <Button asChild variant="outline">
               <Link to="/register">Register</Link>

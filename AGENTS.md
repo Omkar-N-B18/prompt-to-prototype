@@ -31,6 +31,7 @@ use the editor.
 
 ## Project rules
 
-- Pages and components read and change app data only through `useAppStore()` in `src/lib/app-store.tsx`; `src/data/*` holds the starting sample data. Why: one place to swap sample data and demo sign-in for a real database and accounts. (Exception: `head()` may read `src/data` for page titles.)
+- Pages and components read and change app data only through `useAppStore()` in `src/lib/app-store.tsx`; careers and courses come from the database through the root loader (`src/lib/catalog.functions.ts`), per-student data through the browser client under RLS, and `src/data/*` holds static content and types. Why: one place owns data access and auth state. (Exception: loaders may read the catalog query for `head()`.)
 - Rules that compute results (such as assessment scoring) live as pure functions in `src/lib` with a test in `src/test`. Why: they can be tested without rendering pages.
 - Site-wide pieces live in `src/components/site`, admin-only pieces in `src/components/admin`; colours and fonts come from tokens in `src/styles.css`. Why: keeps pages small and the look consistent.
+- Signed-in pages live under `src/routes/_authenticated/`; sign-in is `/auth`. Admin access is the `admin` role in `user_roles`, granted on email confirmation to addresses in `admin_emails`; enforce it in RLS or server functions, never only in the page. Why: page checks alone can be bypassed.

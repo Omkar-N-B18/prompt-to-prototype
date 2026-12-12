@@ -55,11 +55,12 @@ interface CrudPanelProps<T extends { id: string }> {
   items: T[];
   columns: CrudColumn<T>[];
   fields: CrudField<T>[];
-  create: () => T;
+  /** Leave out when new records are created elsewhere (students register themselves). */
+  create?: () => T;
   nameOf: (item: T) => string;
   searchText: (item: T) => string;
-  onSave: (item: T) => void;
-  onDelete: (id: string) => void;
+  onSave: (item: T) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
 }
 
 interface Draft<T> {
@@ -85,6 +86,7 @@ export function CrudPanel<T extends { id: string }>({
   const [draft, setDraft] = useState<Draft<T> | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [removing, setRemoving] = useState<T | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const visible = items.filter((item) =>
     searchText(item).toLowerCase().includes(query.trim().toLowerCase()),
@@ -99,7 +101,7 @@ export function CrudPanel<T extends { id: string }>({
     });
   };
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!draft) return;
     const found: Record<string, string> = {};
@@ -118,9 +120,16 @@ export function CrudPanel<T extends { id: string }>({
       (current, field) => field.set(current, (draft.values[field.id] ?? "").trim()),
       draft.base,
     );
-    onSave(item);
-    toast.success(draft.isNew ? `Added ${nameOf(item)}` : `Saved ${nameOf(item)}`);
-    setDraft(null);
+    setSaving(true);
+    try {
+      await onSave(item);
+      toast.success(draft.isNew ? `Added ${nameOf(item)}` : `Saved ${nameOf(item)}`);
+      setDraft(null);
+    } catch {
+      toast.error(`Could not save this ${noun}. Please try again.`);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -139,9 +148,11 @@ export function CrudPanel<T extends { id: string }>({
             className="pl-9"
           />
         </div>
-        <Button onClick={() => open(create(), true)}>
-          <Plus /> Add {noun}
-        </Button>
+        {create && (
+          <Button onClick={() => open(create(), true)}>
+            <Plus /> Add {noun}
+          </Button>
+        )}
       </div>
 
       <div className="mt-4 overflow-hidden rounded-2xl border bg-card shadow-card">
@@ -183,7 +194,7 @@ export function CrudPanel<T extends { id: string }>({
             {visible.length === 0 && (
               <TableRow>
                 <TableCell colSpan={columns.length + 1} className="py-10 text-center text-muted-foreground">
-                  {items.length === 0 ? `No ${noun}s yet. Add the first one.` : `No ${noun}s match your search.`}
+                  {items.length === 0 ? `No ${noun}s yet.` : `No ${noun}s match your search.`}
                 </TableCell>
               </TableRow>
             )}
@@ -201,7 +212,7 @@ export function CrudPanel<T extends { id: string }>({
             <DialogDescription>Changes show across the site straight away.</DialogDescription>
           </DialogHeader>
           {draft && (
-            <form onSubmit={submit} noValidate className="grid gap-4">
+            <form onSubmit={(event) => void submit(event)} noValidate className="grid gap-4">
               {fields.map((field) => {
                 const inputId = `${noun}-${field.id}`;
                 const value = draft.values[field.id] ?? "";
@@ -255,7 +266,7 @@ export function CrudPanel<T extends { id: string }>({
                 <Button type="button" variant="outline" onClick={() => setDraft(null)}>
                   Cancel
                 </Button>
-                <Button type="submit">{draft.isNew ? `Add ${noun}` : "Save changes"}</Button>
+                <Button type="submit" disabled={saving}>{draft.isNew ? `Add ${noun}` : "Save changes"}</Button>
               </DialogFooter>
             </form>
           )}
@@ -275,9 +286,13 @@ export function CrudPanel<T extends { id: string }>({
             <AlertDialogAction
               onClick={() => {
                 if (!removing) return;
-                onDelete(removing.id);
-                toast.success(`Deleted ${nameOf(removing)}`);
+                const target = removing;
                 setRemoving(null);
+                onDelete(target.id).then(
+                  () => toast.success(`Deleted ${nameOf(target)}`),
+                  (error: unknown) =>
+                    toast.error(error instanceof Error ? error.message : `Could not delete this ${noun}.`),
+                );
               }}
             >
               Delete

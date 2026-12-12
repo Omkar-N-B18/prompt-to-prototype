@@ -14,16 +14,277 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      admin_emails: {
+        Row: {
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
+        }
+        Relationships: []
+      }
+      assessment_results: {
+        Row: {
+          result: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          result: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          result?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessment_results_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      careers: {
+        Row: {
+          category: string
+          course_categories: string[]
+          created_at: string
+          icon: string
+          id: string
+          opportunities: string[]
+          qualifications: string[]
+          roadmap: NonNullable<Json>
+          salary: string
+          skills: string[]
+          sort_order: number
+          summary: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          course_categories?: string[]
+          created_at?: string
+          icon?: string
+          id: string
+          opportunities?: string[]
+          qualifications?: string[]
+          roadmap?: NonNullable<Json>
+          salary?: string
+          skills?: string[]
+          sort_order?: number
+          summary?: string
+          title: string
+        }
+        Update: {
+          category?: string
+          course_categories?: string[]
+          created_at?: string
+          icon?: string
+          id?: string
+          opportunities?: string[]
+          qualifications?: string[]
+          roadmap?: NonNullable<Json>
+          salary?: string
+          skills?: string[]
+          sort_order?: number
+          summary?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      course_progress: {
+        Row: {
+          course_id: string
+          created_at: string
+          percent: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          percent?: number
+          user_id: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          percent?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_progress_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_views: {
+        Row: {
+          course_id: string
+          user_id: string
+          viewed_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          user_id: string
+          viewed_at?: string
+        }
+        Update: {
+          course_id?: string
+          user_id?: string
+          viewed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_views_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_views_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      courses: {
+        Row: {
+          category: string
+          certificate: boolean
+          created_at: string
+          description: string
+          duration: string
+          id: string
+          level: string
+          provider: string
+          sort_order: number
+          title: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          certificate?: boolean
+          created_at?: string
+          description?: string
+          duration?: string
+          id: string
+          level?: string
+          provider?: string
+          sort_order?: number
+          title: string
+          url?: string
+        }
+        Update: {
+          category?: string
+          certificate?: boolean
+          created_at?: string
+          description?: string
+          duration?: string
+          id?: string
+          level?: string
+          provider?: string
+          sort_order?: number
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          cgpa: number
+          college: string
+          created_at: string
+          department: string
+          email: string
+          id: string
+          name: string
+          year: string
+        }
+        ComputedFields: never
+        Insert: {
+          cgpa?: number
+          college?: string
+          created_at?: string
+          department?: string
+          email?: string
+          id: string
+          name?: string
+          year?: string
+        }
+        Update: {
+          cgpa?: number
+          college?: string
+          created_at?: string
+          department?: string
+          email?: string
+          id?: string
+          name?: string
+          year?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +411,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

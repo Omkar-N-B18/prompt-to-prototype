@@ -12,7 +12,7 @@ import type { Career, Course, CourseCategory, Student } from "@/data/types";
 import { useAppStore } from "@/lib/app-store";
 import { pageHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/admin")({
+export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [...pageHead("Admin Dashboard", "Manage students, careers and courses.").meta, { name: "robots", content: "noindex" }],
   }),
@@ -27,7 +27,6 @@ const lines = (value: string) =>
 
 const STUDENT_FIELDS: CrudField<Student>[] = [
   { id: "name", label: "Student name", kind: "text", required: true, get: (s) => s.name, set: (s, v) => ({ ...s, name: v }) },
-  { id: "email", label: "Email", kind: "email", required: true, get: (s) => s.email, set: (s, v) => ({ ...s, email: v.toLowerCase() }) },
   { id: "college", label: "College name", kind: "text", required: true, get: (s) => s.college, set: (s, v) => ({ ...s, college: v }) },
   { id: "department", label: "Department", kind: "select", options: DEPARTMENTS, get: (s) => s.department, set: (s, v) => ({ ...s, department: v }) },
   { id: "year", label: "Year of study", kind: "select", options: YEARS, get: (s) => s.year, set: (s, v) => ({ ...s, year: v }) },
@@ -79,12 +78,15 @@ function AdminPage() {
   if (!store.isAdmin) {
     return (
       <SignInPrompt
-        title="Admin dashboard"
-        description="This area is for administrators. In this prototype you can enter with one click; real admin accounts come with the database step."
+        title={store.adminLoading ? "Checking your access…" : "Administrators only"}
+        description={
+          store.adminLoading
+            ? "One moment."
+            : "Your account does not have administrator access."
+        }
       >
-        <Button onClick={() => store.signInAdmin()}>Continue as admin</Button>
-        <Button variant="outline" onClick={() => void navigate({ to: "/" })}>
-          Back to home
+        <Button variant="outline" onClick={() => void navigate({ to: "/dashboard" })}>
+          Back to dashboard
         </Button>
       </SignInPrompt>
     );
@@ -100,7 +102,7 @@ function AdminPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <p className="text-sm font-semibold uppercase tracking-widest text-violet">Administration</p>
       <h1 className="mt-2 text-3xl font-semibold">Admin dashboard</h1>
-      <p className="mt-2 text-muted-foreground">Manage student information, career details and course information.</p>
+      <p className="mt-2 text-muted-foreground">Manage student information, career details and course information. Students appear here once they register.</p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {stats.map((stat) => (
@@ -136,8 +138,7 @@ function AdminPage() {
               { header: "Year", cell: (s) => s.year },
               { header: "CGPA", cell: (s) => (s.cgpa > 0 ? s.cgpa.toFixed(1) : "—") },
             ]}
-            create={() => ({ id: `s-${Date.now()}`, name: "", email: "", college: "", department: DEPARTMENTS[0], year: YEARS[2], cgpa: 0 })}
-            nameOf={(s) => s.name}
+            nameOf={(s) => s.name || s.email}
             searchText={(s) => `${s.name} ${s.email} ${s.college} ${s.department}`}
             onSave={store.saveStudent}
             onDelete={store.deleteStudent}
